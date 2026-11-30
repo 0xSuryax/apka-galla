@@ -84,8 +84,15 @@ class OnboardIn(BaseModel):
     items: list[StarterItem] | None = Field(default=None, max_length=60)   # owner-approved starter items
 
 
+def _require_owner_if_set_up(token: str | None) -> None:
+    """Onboarding/demo wipe the database. Once a shop exists, only its owner may do that."""
+    if agent.shop() and role_of(token) != "owner":
+        raise HTTPException(403, "shop already set up; owner only")
+
+
 @app.post("/api/onboard")
-def onboard(body: OnboardIn):
+def onboard(body: OnboardIn, x_owner_token: str | None = Header(None)):
+    _require_owner_if_set_up(x_owner_token)
     db.reset()
     gstin = (body.gstin or "").strip().upper() or None
     category = (body.category or "").strip() or None
@@ -180,7 +187,8 @@ async def import_data(file: UploadFile = File(...), x_owner_token: str | None = 
 
 
 @app.post("/api/demo")
-def demo(shop_type: str = "chemist", language: str = "hi"):
+def demo(shop_type: str = "chemist", language: str = "hi", x_owner_token: str | None = Header(None)):
+    _require_owner_if_set_up(x_owner_token)
     seed.demo(shop_type=shop_type, language=language)
     return {"ok": True, "token": _owner_token(), "pin": "1234"}
 

@@ -353,8 +353,17 @@ def test_shop_settings_editable_after_onboarding(client):
     client.headers["X-Owner-Token"] = client.post("/api/owner-login", json={"pin": "1234"}).json()["token"]
 
 
+def test_onboarding_cannot_wipe_an_existing_shop():
+    stranger = TestClient(main.app)
+    assert stranger.post("/api/demo").status_code == 403
+    assert stranger.post("/api/onboard", json={"language": "hi", "name": "x", "shop_type": "kirana",
+                                               "pin": "0000", "sample": False}).status_code == 403
+    assert db.q1("SELECT COUNT(*) n FROM items")["n"] > 0
+
+
 def test_custom_shop_type_onboarding():
     c = TestClient(main.app)
+    c.headers["X-Owner-Token"] = c.post("/api/owner-login", json={"pin": "1234"}).json()["token"]
     items = [{"name": "Tempered Glass", "price": 150}, {"name": "Type-C Cable", "price": 199, "gst_rate": 18}]
     r = c.post("/api/onboard", json={"language": "hi", "name": "Raju Mobile Point", "shop_type": "general",
                                      "category": "mobile repair aur accessories", "pin": "1234", "sample": False,
