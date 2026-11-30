@@ -11,3 +11,4 @@ backend/data
 *.sqlite-*
 .DS_Store
 backend/evals/report.*
+demo/
