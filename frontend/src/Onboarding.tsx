@@ -274,7 +274,7 @@ export default function Onboarding({ st, onDone }: { st: AppState; onDone: () =>
             <span><span className="block text-[17px] font-extrabold">{t.upload}</span><span className="block text-[13px] text-muted">MARG, Tally or Excel · CSV / XLSX</span></span>
             <input type="file" accept=".csv,.xlsx,.xlsm,.txt" className="hidden" onChange={(e) => e.target.files?.[0] && finish(false, e.target.files[0])} />
           </label>
-          {type === 'general' && !starter && (
+          {!starter && (
             <button disabled={busy} onClick={() => finish(false)} className="glass press flex w-full items-center gap-3 rounded-2xl p-4 text-left">
               <span className="grid h-11 w-11 place-items-center rounded-xl border-2 border-ink bg-paper"><I.Box className="h-5 w-5" /></span>
               <span><span className="block text-[17px] font-extrabold">{t.empty}</span><span className="block text-[13px] text-muted">Add items later by voice: “Dettol chalis rupaye ka add karo”</span></span>

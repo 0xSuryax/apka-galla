@@ -95,7 +95,7 @@ function Lines({ lines, purchase }: { lines: any[]; purchase?: boolean }) {
                 l.new_item && `sell ${rs(l.new_item.mrp_paise)}${l.new_item.price_from_invoice ? ' (MRP on invoice)' : ' (= cost, set price later)'}`].filter(Boolean).join(' · ')}</span>
                 <span className="tnum">stock {qty(l.stock_before)} → <span className="font-semibold text-ink">{qty(l.stock_after)}</span></span></>
             ) : (
-              <><span>{l.batches.map((b: any) => (b.batch_no ? `${b.batch_no}${b.expiry ? ' · ' + b.expiry.slice(0, 7) : ''}` : 'low stock')).join(', ')}</span>
+              <><span>{l.batches.filter((b: any) => b.batch_no).map((b: any) => `${b.batch_no}${b.expiry ? ' · ' + b.expiry.slice(0, 7) : ''}`).join(', ')}</span>
                 <span className="tnum">{rs(l.rate_paise)} · {l.gst_rate}%</span></>
             )}
           </div>
@@ -264,6 +264,25 @@ function SkillCard({ c }: { c: Card }) {
   )
 }
 
+function NewPartyCard({ c, a }: { c: Card; a: CardActions }) {
+  return (
+    <Shell icon={<I.User className="h-4 w-4" />} title={`New khata · ${c.name}`} badge={<Status s={a.draftStatus[c.draft_id]} />}>
+      <div className="flex items-baseline justify-between">
+        <span className="text-[14px] text-muted">{c.kind === 'supplier' ? 'Supplier' : 'Customer'}{c.phone ? ` · ${c.phone}` : ''}</span>
+        <span className="display tnum text-[34px] leading-none">{rs(0)}</span>
+      </div>
+      {c.similar?.length > 0 && (
+        <div className="mt-3 rounded-2xl border-2 border-ink bg-lilac px-3 py-2 text-[13px]">
+          <div className="font-extrabold">Similar names already have a khata:</div>
+          {c.similar.map((x: any) => <div key={x.id}>{x.name}</div>)}
+          <div className="mt-0.5 text-[12px] text-muted">Confirm only if this is a different person.</div>
+        </div>
+      )}
+      <ConfirmBar card={c} a={a} />
+    </Shell>
+  )
+}
+
 function ListCard({ icon, title, rows, empty }: { icon: React.ReactNode; title: string; rows: [React.ReactNode, React.ReactNode][]; empty?: string }) {
   return (
     <Shell icon={icon} title={title}>
@@ -289,6 +308,7 @@ export function CardView({ c, a }: { c: Card; a: CardActions }) {
     case 'plan': return <PlanCard c={c} a={a} />
     case 'skill': return <SkillCard c={c} />
     case 'new_item': return <NewItemCard c={c} a={a} />
+    case 'new_party': return <NewPartyCard c={c} a={a} />
     case 'day_summary':
       return (
         <Shell icon={<I.Chart className="h-4 w-4" />} title={c.date}>
