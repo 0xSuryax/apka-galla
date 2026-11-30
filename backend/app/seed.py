@@ -294,7 +294,12 @@ def load_history(rnd: random.Random, days: int = 7) -> None:
             for it in rnd.sample(popular, rnd.randint(1, 3)) + ([rnd.choice(items)] if rnd.random() < 0.4 else []):
                 if any(l["item_id"] == it["id"] for l in lines):
                     continue
-                lines.append({"item_id": it["id"], "qty": rnd.randint(1, 3)})
+                qty = rnd.randint(1, 3)
+                if ledger.stock_on_hand(it["id"]) - qty < 1:      # sample history never oversells
+                    continue
+                lines.append({"item_id": it["id"], "qty": qty})
+            if not lines:
+                continue
             ledger.CLOCK = _ts(ago, 9 + k, rnd.randint(0, 59))
             try:
                 ledger.post_sale(ledger.compute_sale(None, lines, "cash"))
