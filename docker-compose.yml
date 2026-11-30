@@ -1,0 +1,22 @@
+# One command:  docker compose up      ->  http://localhost:8000
+#
+# No keys are needed: without SARVAM_API_KEY the app runs fully local (rule-based parser,
+# browser speech) and the UI shows "Key not set" where a keyed feature would be.
+# To enable Sarvam voice / OCR / Gemma 4:  cp .env.example .env  and fill in the key.
+services:
+  galla:
+    build: .
+    image: aapka-galla:latest
+    container_name: aapka-galla
+    ports:
+      # localhost only. For phones on the shop Wi-Fi use "8000:8000".
+      - "127.0.0.1:8000:8000"
+    environment:
+      # empty unless you create .env from .env.example (nothing secret lives in this file)
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+    volumes:
+      - galla-data:/app/backend/data   # the shop's SQLite file; survives restarts
+    restart: unless-stopped
+
+volumes:
+  galla-data:
