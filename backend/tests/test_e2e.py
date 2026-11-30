@@ -370,3 +370,20 @@ def test_custom_shop_type_onboarding():
     r = c.post("/api/onboard", json={"language": "hi", "name": "X", "shop_type": "general",
                                      "category": "medical aur general store", "pin": "1234", "sample": False}).json()
     assert r["shop_type"] == "chemist"
+
+
+def test_unbatched_stock_counts_for_sales():
+    """Regression: stock without batch numbers (kirana / new items) must not show 'short by'."""
+    from app import ledger as L
+    iid = L.post_new_item({"name": "Test Soap", "mrp_paise": 4000, "gst_rate": 5, "unit": "pc", "qty": 3})["item_id"]
+    p = L.compute_sale(None, [{"item_id": iid, "qty": 2}], "cash")
+    assert p["warnings"] == []
+    p = L.compute_sale(None, [{"item_id": iid, "qty": 5}], "cash")
+    assert p["warnings"][0]["short_by"] == 2
+
+
+def test_sample_shop_has_no_negative_stock():
+    from app import seed as S
+    S.demo()
+    neg = db.q("SELECT item_id, SUM(qty) q FROM stock_moves GROUP BY item_id HAVING q < 0")
+    assert neg == []
