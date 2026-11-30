@@ -663,3 +663,10 @@ _UI_CUSTOM = {
 for _key, _by_lang in _UI_CUSTOM.items():
     for _l, _txt in _by_lang.items():
         UI[_l][_key] = _txt
+
+_PARTY_T = {"hi-Latn": ["{name} ka naya khata kholun?", "{name} ka khata khul gaya.", "{name} ka khata pehle se hai ji."], "hi": ["{name} का नया खाता खोलूँ?", "{name} का खाता खुल गया।", "{name} का खाता पहले से है जी।"], "ta": ["{name} க்கு புதிய கணக்கு தொடங்கவா?", "{name} கணக்கு தொடங்கப்பட்டது.", "{name} கணக்கு ஏற்கனவே உள்ளது."], "te": ["{name} కి కొత్త ఖాతా తెరవనా?", "{name} ఖాతా తెరిచాను.", "{name} ఖాతా ఇప్పటికే ఉంది."], "bn": ["{name}-এর নতুন খাতা খুলব?", "{name}-এর খাতা খোলা হয়েছে।", "{name}-এর খাতা আগে থেকেই আছে।"], "mr": ["{name} चे नवीन खाते उघडू?", "{name} चे खाते उघडले.", "{name} चे खाते आधीच आहे."], "gu": ["{name} નું નવું ખાતું ખોલું?", "{name} નું ખાતું ખુલી ગયું.", "{name} નું ખાતું પહેલેથી છે."], "kn": ["{name} ಅವರ ಹೊಸ ಖಾತೆ ತೆರೆಯಲೇ?", "{name} ಖಾತೆ ತೆರೆಯಲಾಯಿತು.", "{name} ಖಾತೆ ಈಗಾಗಲೇ ಇದೆ."]}
+for _k, _v in _PARTY_T.items():
+    T[_k].update(dict(zip(['party_new', 'party_added', 'party_exists'], _v)))
+
+for _k in T:
+    T[_k]["query_one"] = "{label}: {value}"

@@ -102,6 +102,13 @@ SCHEMAS: dict[str, dict] = {
             "unit": {"type": "string", "maxLength": 12},
             "gst_rate": {"type": "number", "enum": [0, 3, 5, 12, 18, 28, 40]}},
             "required": ["name", "price"], "additionalProperties": False}},
+    "add_party": {
+        "description": "Open a NEW khata (account) for a customer or supplier: 'Rakesh Varma ka naya khata kholo'.",
+        "parameters": {"type": "object", "properties": {
+            "name": {"type": "string", "minLength": 2, "maxLength": 80},
+            "phone": {"type": "string", "pattern": "^[6-9]\\d{9}$"},
+            "kind": {"type": "string", "enum": ["customer", "supplier"]}},
+            "required": ["name"], "additionalProperties": False}},
     "query_books": {
         "description": "Answer ANY question about the shop's books that no other tool covers (sales of an item in a "
                        "period, a customer's purchases, GST totals, items not sold, margins...). Write ONE read-only "
@@ -151,7 +158,7 @@ SCHEMAS: dict[str, dict] = {
 }
 
 CORE = ["find_item", "find_party", "draft_bill", "commit_draft", "record_payment", "stock_levels", "day_summary",
-        "waive_udhaar", "add_item", "query_books", "propose_changes", "run_skill", "save_skill",
+        "waive_udhaar", "add_item", "add_party", "query_books", "propose_changes", "run_skill", "save_skill",
         "sales_insights", "draft_purchase", "undo_last", "remind_udhaar", "unsupported"]
 PACKS = {"chemist": ["near_expiry", "substitutes_by_salt"], "kirana": [], "wholesale": [], "restaurant": [], "general": []}
 OWNER_ONLY = {"day_summary", "sales_insights", "query_books", "save_skill"}
@@ -259,6 +266,10 @@ def _resolve(ctx: Ctx, kind: str, query: str, tool_name: str, args: dict, party_
         return res["matches"][0]["id"], None
     if res["status"] == "ambiguous":
         opts = [{"id": m["id"], "name": m["name"]} for m in res["matches"]]
+        if kind == "item":
+            for o in opts:
+                r = db.q1("SELECT mrp_paise, unit FROM items WHERE id = ?", o["id"])
+                o["detail"] = f"Rs {rupees(r['mrp_paise'])} / {r['unit']} · stock {_qty(ledger.stock_on_hand(o['id']))}"
         if kind == "party":
             for o in opts:
                 r = db.q1("SELECT * FROM parties WHERE id = ?", o["id"])
@@ -525,8 +536,13 @@ def t_add_item(ctx: Ctx, name: str, price: float, qty: float = 0, unit: str = "p
                   card={"type": "new_item", "draft_id": did, **payload}, draft_id=did)
 
 
+_ACRONYMS = {"gst", "mrp", "upi", "hsn", "sku", "qty"}
+
+
 def _label(col: str) -> str:
-    return col.removesuffix("_paise").replace("_", " ").strip().capitalize() or "Value"
+    words = col.removesuffix("_paise").replace("_", " ").split()
+    out = " ".join(w.upper() if w.lower() in _ACRONYMS else w for w in words).strip()
+    return (out[:1].upper() + out[1:]) if out else "Value"
 
 
 def _fmt(col: str, v) -> str:
@@ -604,6 +620,23 @@ def t_save_skill(ctx: Ctx, name: str, calls: list[dict] | None = None) -> Result
                   card={"type": "skill", "name": sk["name"], "calls": sk["calls"]})
 
 
+def t_add_party(ctx: Ctx, name: str, phone: str | None = None, kind: str = "customer") -> Result:
+    name = " ".join(name.split()).strip(" .,।")
+    exact = [p for p in db.q("SELECT id, name, aliases FROM parties")
+             if matching.norm(p["name"]) == matching.norm(name)
+             or any(matching.norm(a) == matching.norm(name) for a in json.loads(p["aliases"] or "[]"))]
+    if exact:
+        p = db.q1("SELECT * FROM parties WHERE id = ?", exact[0]["id"])
+        return Result(reply=("party_exists", {"name": p["name"]}),
+                      card={"type": "party", "name": p["name"], "kind": p["kind"], "phone": p["phone"],
+                            "balance_paise": ledger.party_balance(p["id"]), "recent": []})
+    similar = [{"id": m["id"], "name": m["name"]} for m in matching.search("party", name)["matches"]]
+    payload = {"name": name, "phone": phone, "kind": kind, "similar": similar}
+    did = _save_draft("new_party", payload, False, ctx.replace_draft)
+    ctx.trace.append({"tool": "add_party", "args": {"name": name}, "status": "drafted", "draft_id": did})
+    return Result(reply=("party_new", {"name": name}), card={"type": "new_party", "draft_id": did, **payload}, draft_id=did)
+
+
 def t_remind_udhaar(ctx: Ctx) -> Result:
     rows = ledger.overdue_udhaar(limit=50)
     if not rows:
@@ -645,7 +678,7 @@ IMPL = {
     "record_payment": t_record_payment, "stock_levels": t_stock_levels, "day_summary": t_day_summary,
     "sales_insights": t_sales_insights, "draft_purchase": t_draft_purchase, "undo_last": t_undo_last,
     "remind_udhaar": t_remind_udhaar, "waive_udhaar": t_waive_udhaar, "add_item": t_add_item,
-    "query_books": t_query_books, "propose_changes": t_propose_changes, "run_skill": t_run_skill,
+    "add_party": t_add_party, "query_books": t_query_books, "propose_changes": t_propose_changes, "run_skill": t_run_skill,
     "save_skill": t_save_skill, "near_expiry": t_near_expiry, "substitutes_by_salt": t_substitutes_by_salt,
     "unsupported": t_unsupported,
 }
@@ -684,6 +717,12 @@ def commit_draft(draft_id: str) -> dict:
         out, key = plans.commit(p, p.get("summary", "plan"), draft_id), "plan_done"
     elif d["kind"] == "new_item":
         out, key = ledger.post_new_item(p), "item_added"
+    elif d["kind"] == "new_party":
+        with db.tx() as c:
+            pid = c.execute("INSERT INTO parties (name, aliases, kind, phone) VALUES (?, '[]', ?, ?)",
+                            (p["name"], p.get("kind", "customer"), p.get("phone"))).lastrowid
+        matching.invalidate()
+        out, key = {"party_id": pid, "name": p["name"]}, "party_added"
     elif d["kind"] == "reminders":
         out = {"links": [{"name": r["name"], "url": _wa_link(r)} for r in p["parties"]]}
         key = "reminders_ready"
@@ -692,7 +731,7 @@ def commit_draft(draft_id: str) -> dict:
     with db.tx() as c:
         c.execute("UPDATE drafts SET status='committed', committed_txn=? WHERE id = ? AND status='confirmed'",
                   (out.get("txn_id"), draft_id))
-    reply_args = {"name": out["name"]} if d["kind"] == "new_item" else {}
+    reply_args = {"name": out["name"]} if d["kind"] in ("new_item", "new_party") else {}
     return {"kind": d["kind"], "reply_key": key, "reply_args": reply_args, **out}
 
 

@@ -75,6 +75,7 @@ Rules:
 - "Aaj ki bikri / hisaab" -> day_summary. "Kya khatam hone wala hai / low stock" -> stock_levels with no item.
   "Sabse zyada kya bika" -> sales_insights. Khata/balance of a person -> find_party. Undo/galti/wapas -> undo_last.
 - "Udhaar maaf karo" (waive / write off): waive_udhaar with party if one is named, or all=true for "saare / sab".
+- Opening a NEW khata/account for a person ("Rakesh Varma ka naya khata kholo") -> add_party {name}.
 - Adding a NEW product to the catalogue ("Dettol chalis rupaye ka add karo"): add_item with name and price in rupees.
 - Any OTHER question about the books (an item's sales in a period, a customer's purchases, GST, items not sold,
   comparisons...) -> query_books with ONE SQLite SELECT (schema below). Never invent numbers.
@@ -92,6 +93,8 @@ Examples:
 - "Kya khatam hone wala hai?" -> stock_levels {}
 - "saare udhaar maaf kar do" -> waive_udhaar {"all":true}
 - "Dettol chalis rupaye ka add karo" -> add_item {"name":"Dettol","price":40}
+- "Dettol ek bottle chalis rupee ka inventory mein add karo" -> add_item {"name":"Dettol","price":40,"qty":1,"unit":"bottle"}
+- "Rakesh Varma ka naya khata kholo" -> add_party {"name":"Rakesh Varma"}
 - "is mahine Dolo kitni biki" -> query_books {"question":"Dolo units sold this month","sql":"SELECT SUM(l.qty) AS units FROM invoice_lines l JOIN invoices i ON i.id=l.invoice_id JOIN items it ON it.id=l.item_id WHERE i.kind='sale' AND i.status='posted' AND matches_item(it.id,'Dolo')=1 AND strftime('%Y-%m',i.created_at)=strftime('%Y-%m','now','localtime')"}
 - "Dettol ka rate 45 karo aur Crocin ke 2 patte kharab ho gaye" -> propose_changes {"summary":"Dettol price 45; 2 Crocin damaged","steps":[{"op":"set_price","item":"Dettol","price":45},{"op":"adjust_stock","item":"Crocin","qty_change":-2,"reason":"damaged"}]}
 - "aaj 150 rupaye chai-pani ka kharcha hua" -> propose_changes {"summary":"Tea expense 150","steps":[{"op":"journal","narration":"Chai-pani","lines":[{"account":"shop_expenses","debit":150},{"account":"cash","credit":150}]}]}

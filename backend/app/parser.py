@@ -34,7 +34,7 @@ def _table(d: dict) -> dict:
 
 NUMS = _table({
     0.5: ["aadha", "adha", "half", "ara"], 1.5: ["dedh", "dhed"], 2.5: ["dhai", "dhaai", "arai"],
-    1: ["ek", "ik", "one", "onnu", "ondru", "onru", "oru", "okati", "okka", "ondu", "এক"],
+    1: ["ek", "ak", "ik", "one", "onnu", "ondru", "onru", "oru", "okati", "okka", "ondu", "এক"],
     2: ["do", "dui", "don", "be", "rendu", "irandu", "eradu", "two", "rendo"],
     3: ["teen", "tin", "tran", "moonu", "munru", "moodu", "mooru", "three", "tinta"],
     4: ["char", "chaar", "naalu", "nangu", "naalugu", "naalku", "four", "charta"],
@@ -73,6 +73,7 @@ STOP = {_vn(w) for w in [
     "aaj", "aj", "today", "kitna", "kitni", "kitne", "kya", "kaun", "kaunsa", "wala", "wali", "wale", "hone", "raha",
     "rahi", "sakte", "sakta", "jo", "abhi", "dawai", "dawa", "cheez", "cheezein", "maal", "hua", "hui", "gaya",
     "kiye", "kiya", "rupaye", "rupay", "rs", "rupees", "se", "ne", "baat", "batao", "bataiye", "dikhao",
+    "par", "khate", "kathe", "khaate", "khaata",
     "yanche", "yancha", "yanchi", "chya", "cha", "avarige", "avaru", "avara", "avarinda", "garu", "gaaru", "garike",
     "babur", "babu", "bhai", "bhainu", "bhaine", "bhaai", "e", "thi", "enna", "evvalavu", "enta", "kitey", "kot",
     "kati", "keti", "ketlu", "eshtu", "yavudu", "eti", "konta", "chupinchu", "dikhav", "kodunga", "taka", "rupai",
@@ -109,6 +110,9 @@ INTENTS = [  # (tool, keywords) checked in order; keywords match token prefixes 
     ("remind_udhaar", ["reminder", "yaad dila", "remind", "याद दिला"]),
     ("waive_udhaar", ["maaf", "maf", "maafi", "waive", "write off", "writeoff", "chhod do", "माफ़", "माफ", "छोड़ दो",
                       "தள்ளுபடி", "மாஃப்", "మాఫీ", "মাফ", "माफी", "માફ", "ಮನ್ನಾ"]),
+    ("add_party", ["naya khata", "naya khaata", "khata kholo", "khata khol", "khaata kholo", "account kholo",
+                   "naya account", "naya grahak", "new customer", "new account", "नया खाता", "खाता खोलो", "खाता खोल",
+                   "புதிய கணக்கு", "కొత్త ఖాతా", "নতুন খাতা", "नवीन खाते", "નવું ખાતું", "ಹೊಸ ಖಾತೆ"]),
     ("add_item", ["add", "jodo", "jod do", "jodiye", "jodna", "naya item", "naya saman", "naya samaan", "naya maal",
                   "new item", "जोड़ो", "जोड़ दो", "जोड़िए", "नया आइटम", "नया सामान", "சேர்", "చేర్చు", "যোগ কর",
                   "जोडा", "ઉમેરો", "ಸೇರಿಸಿ"]),
@@ -344,6 +348,17 @@ def parse(text: str, shop_type: str = "chemist", edit_of: dict | None = None) ->
 
     # catalogue / khata maintenance first: "Dettol 40 ka add karo" names an existing brand,
     # so it must not fall through to a bill.
+    if hits["add_party"]:
+        drop = {_vn(w) for w in ["naya", "nayi", "khata", "khaata", "kholo", "khol", "kholiye", "account", "grahak",
+                                  "new", "customer", "ka", "ki", "ke", "ji", "naam", "se", "par", "pe", "mein", "me",
+                                  "नया", "खाता", "खोलो", "खोल", "का", "की", "के", "नाम", "से"]}
+        name = " ".join(r for r, v in zip(raw_tokens, vtokens) if r != "," and v not in drop).strip(" ,.।")
+        if len(name) >= 2:
+            phone = next((r for r in raw_tokens if re.fullmatch(r"[6-9]\d{9}", r)), None)
+            args = {"name": " ".join(w for w in name.split() if w != phone)}
+            if phone:
+                args["phone"] = phone
+            return [{"name": "add_party", "args": args}]
     if hits["add_item"]:
         call = _add_item(raw_tokens, vtokens, kw_all)
         if call:
@@ -408,7 +423,7 @@ def parse(text: str, shop_type: str = "chemist", edit_of: dict | None = None) ->
 def _add_item(raw_tokens: list[str], vtokens: list[str], kw_all: set[str]) -> dict | None:
     """'Dettol chalis rupaye ka add karo' -> add_item{name: Dettol, price: 40};
     'naya item Dettol soap 40 rupaye, 10 piece' -> + qty 10."""
-    price = qty = None
+    price = qty = unit = None
     used: set[int] = set()
     n = len(raw_tokens)
     i = 0
@@ -429,6 +444,7 @@ def _add_item(raw_tokens: list[str], vtokens: list[str], kw_all: set[str]) -> di
             if nxt in QTY_WORDS and qty is None:
                 qty = val
                 used.update({i, j})
+                unit = raw_tokens[j].lower() if j < n else None
             elif (nxt in PRICE_WORDS or prev in {_vn("rs"), _vn("₹"), _vn("rate"), _vn("price"), _vn("daam")}
                   or raw.startswith("₹")) and price is None:
                 price = val
@@ -444,7 +460,9 @@ def _add_item(raw_tokens: list[str], vtokens: list[str], kw_all: set[str]) -> di
     if not price:
         return None
     filler = STOP | PRICE_WORDS | QTY_WORDS | SEP | {_vn(w) for w in ["item", "naya", "nayi", "new", "saman", "samaan",
-                                                                         "maal", "karo", "kar", "kariye", "catalogue", "mein", "me"]}
+                                                                         "maal", "karo", "kar", "kariye", "catalogue", "mein", "me",
+                                                                         "isko", "ise", "isse", "yeh", "ye", "inventory", "list",
+                                                                         "dukaan", "इसको", "इसे", "इन्वेंटरी", "में"]}
     name_toks = [r for k, (r, v) in enumerate(zip(raw_tokens, vtokens))
                  if k not in used and r != "," and v not in filler and not any(v.startswith(x) for x in kw_all if " " not in x)
                  and _number(v, r) is None]
@@ -454,6 +472,8 @@ def _add_item(raw_tokens: list[str], vtokens: list[str], kw_all: set[str]) -> di
     args = {"name": name, "price": price}
     if qty:
         args["qty"] = qty
+    if unit and unit not in ("stock",):
+        args["unit"] = unit.rstrip("s")[:12]
     return {"name": "add_item", "args": args}
 
 
