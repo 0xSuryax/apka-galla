@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+/* Neon brutalism · science blue #0041CA + electric lime on cream, hard ink outlines */
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
+  --font-display: "Instrument Serif", "Noto Serif", Georgia, serif;
+  --color-ink: #111111;
+  --color-paper: #fffdf0;
+  --color-blue: #0041ca;
+  --color-blue-deep: #002a86;
+  --color-neon: #c8ff2e;
+  --color-lilac: #e9dcff;
+  --color-muted: #55524a;
+  --color-faint: #8a867b;
+  --color-accent: #0041ca;
+  --color-accent-soft: #c8ff2e;
+  --color-good: #0a7a3d;
+  --color-bad: #e0322b;
+}
+
+html, body, #root { height: 100%; }
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+button { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.no-callout { -webkit-touch-callout: none; }
+.tnum { font-variant-numeric: tabular-nums; }
+.display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+.display em, em.display { font-style: italic; }
+
+/* paper texture: faint dot grid */
+.aurora { position: fixed; inset: 0; z-index: -1; background-color: var(--color-paper);
+  background-image: radial-gradient(rgba(17,17,17,.09) 1px, transparent 1.2px); background-size: 18px 18px; }
+.aurora i { display: none; }
+
+/* brutal surfaces (class names kept from the previous theme so components stay simple) */
+.glass, .brut { background: #fff; border: 2px solid var(--color-ink); box-shadow: 4px 4px 0 var(--color-ink); }
+.glass-strong { background: var(--color-paper); border: 2px solid var(--color-ink); box-shadow: 0 -2px 0 var(--color-ink), 4px 4px 0 var(--color-ink); }
+.glass-dark { background: var(--color-ink); color: var(--color-paper); border: 2px solid var(--color-ink); box-shadow: 3px 3px 0 var(--color-blue); }
+.press { transition: transform .08s ease, box-shadow .08s ease; }
+.press:active, .glass.press:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--color-ink); }
+
+.btn-blue { background: var(--color-blue); color: #fff; border: 2px solid var(--color-ink); box-shadow: 4px 4px 0 var(--color-ink); }
+.btn-neon { background: var(--color-neon); color: var(--color-ink); border: 2px solid var(--color-ink); box-shadow: 4px 4px 0 var(--color-ink); }
+.btn-paper { background: #fff; color: var(--color-ink); border: 2px solid var(--color-ink); box-shadow: 4px 4px 0 var(--color-ink); }
+.btn-blue:active, .btn-neon:active, .btn-paper:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--color-ink); }
+.btn-blue:disabled, .btn-neon:disabled { opacity: .35; transform: none; }
+
+.chip { border: 2px solid var(--color-ink); border-radius: 9999px; }
+.neon-glow { box-shadow: 0 0 0 2px var(--color-ink), 0 0 24px 4px rgba(200,255,46,.75); }
+
+/* voice orb → science-blue button with neon hard shadow */
+.orb { background: var(--color-blue); border: 2px solid var(--color-ink); box-shadow: 4px 4px 0 var(--color-ink); }
+.orb.dot { background: var(--color-neon); box-shadow: 2px 2px 0 var(--color-ink); border-radius: 6px; }
+.orb.mic { box-shadow: 5px 5px 0 var(--color-ink), 0 0 0 0 rgba(200,255,46,0); transition: transform .1s, box-shadow .1s; }
+.orb.mic:active, .orb.mic.live { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--color-ink), 0 0 30px 8px rgba(200,255,46,.8); }
+
+/* header slab */
+.slab { background: var(--color-blue); color: #fff; border-bottom: 2px solid var(--color-ink); }
+
+/* live transcript: neon marker */
+.shimmer { background: var(--color-neon); color: var(--color-ink); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 .25em; }
+
+.rise { animation: rise .32s cubic-bezier(.2,.9,.25,1.2) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px) rotate(-.6deg); } }
+
+.dots span { display: inline-block; width: 8px; height: 8px; margin: 0 2px; border: 2px solid var(--color-ink); background: var(--color-neon); animation: dot 0.9s infinite; }
+.dots span:nth-child(2) { animation-delay: .15s; background: var(--color-blue) } .dots span:nth-child(3) { animation-delay: .3s }
+@keyframes dot { 50% { transform: translateY(-4px); } }
+
+::-webkit-scrollbar { width: 0; }
+::selection { background: var(--color-neon); color: var(--color-ink); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
