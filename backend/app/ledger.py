@@ -160,6 +160,14 @@ def compute_sale(party_id: int | None, lines: list[dict], payment_mode: str) -> 
             alloc.append({"batch_id": b["id"], "batch_no": b["batch_no"], "expiry": b["expiry"], "qty": take})
             need -= take
         if need > 0:
+            # stock kept without batch numbers (kirana items, opening stock, adjustments)
+            loose = db.q1("SELECT COALESCE(SUM(qty), 0) q FROM stock_moves WHERE item_id = ? AND batch_id IS NULL",
+                          item["id"])["q"]
+            take = min(need, max(0.0, float(loose)))
+            if take > 0:
+                alloc.append({"batch_id": None, "batch_no": None, "expiry": None, "qty": take})
+                need -= take
+        if need > 0:
             warnings.append({"code": "low_stock", "item": item["name"], "short_by": need})
             alloc.append({"batch_id": None, "batch_no": None, "expiry": None, "qty": need})
         out_lines.append({
