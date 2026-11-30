@@ -1,0 +1,40 @@
+{"id": "hi-01", "lang": "hi", "text": "Sharma ji ka bill, do Crocin, ek Dolo 650, udhaar mein.", "expect": {"tool": "draft_bill", "args": {"party": "Ramesh Sharma", "items": [{"name": "Crocin Advance 500mg", "qty": 2}, {"name": "Dolo 650", "qty": 1}], "payment_mode": "udhaar"}}}
+{"id": "hi-02", "lang": "hi", "text": "शर्मा जी का बिल, तीन Combiflam, उधार में", "expect": {"tool": "draft_bill", "args": {"party": "Ramesh Sharma", "items": [{"name": "Combiflam", "qty": 3}], "payment_mode": "udhaar"}}}
+{"id": "hi-03", "lang": "hi", "text": "Aaj ki bikri?", "expect": {"tool": "day_summary", "args": {}}}
+{"id": "hi-04", "lang": "hi", "text": "क्या खत्म होने वाला है?", "expect": {"tool": "stock_levels", "args": {}}}
+{"id": "hi-05", "lang": "hi", "text": "Sabse zyada kya bika?", "expect": {"tool": "sales_insights", "args": {}}}
+{"id": "hi-06", "lang": "hi", "text": "Gupta ji ne 500 rupaye jama kiye", "expect": {"tool": "record_payment", "args": {"party": "Anita Gupta", "amount": 500}}}
+{"id": "hi-07", "lang": "hi", "text": "पिछला बिल वापस करो", "expect": {"tool": "undo_last", "args": {}}}
+{"id": "hi-08", "lang": "hi", "text": "Dolo 650 ka stock kitna hai", "expect": {"tool": "stock_levels", "args": {"item": "Dolo 650"}}}
+{"id": "hi-09", "lang": "hi", "text": "ek Pan 40 aur do Ecosprin 75, cash", "expect": {"tool": "draft_bill", "args": {"items": [{"name": "Pan 40", "qty": 1}, {"name": "Ecosprin 75", "qty": 2}], "payment_mode": "cash"}}}
+{"id": "hi-10", "lang": "hi", "text": "आज मौसम कैसा रहेगा?", "expect": {"tool": "unsupported", "args": {}}}
+{"id": "ta-01", "lang": "ta", "text": "சர்மா ஜிக்கு பில், ரெண்டு Crocin, ஒரு Dolo 650, கடன்", "expect": {"tool": "draft_bill", "args": {"party": "Ramesh Sharma", "items": [{"name": "Crocin Advance 500mg", "qty": 2}, {"name": "Dolo 650", "qty": 1}], "payment_mode": "udhaar"}}}
+{"id": "ta-02", "lang": "ta", "text": "இன்னைக்கு விற்பனை எவ்வளவு?", "expect": {"tool": "day_summary", "args": {}}}
+{"id": "ta-03", "lang": "ta", "text": "எந்த பொருள் தீரப்போகுது?", "expect": {"tool": "stock_levels", "args": {}}}
+{"id": "ta-04", "lang": "ta", "text": "Iyer madam 300 ரூபாய் கொடுத்தாங்க", "expect": {"tool": "record_payment", "args": {"party": "Lakshmi Iyer", "amount": 300}}}
+{"id": "ta-05", "lang": "ta", "text": "அதிகம் விற்ற பொருள் எது?", "expect": {"tool": "sales_insights", "args": {}}}
+{"id": "te-01", "lang": "te", "text": "వెంకట్ గారు బిల్, రెండు Dolo 650, అప్పు", "expect": {"tool": "draft_bill", "args": {"party": "Venkat Rao", "items": [{"name": "Dolo 650", "qty": 2}], "payment_mode": "udhaar"}}}
+{"id": "te-02", "lang": "te", "text": "ఈరోజు అమ్మకాలు ఎంత?", "expect": {"tool": "day_summary", "args": {}}}
+{"id": "te-03", "lang": "te", "text": "ఏ వస్తువులు అయిపోతున్నాయి?", "expect": {"tool": "stock_levels", "args": {}}}
+{"id": "te-04", "lang": "te", "text": "Dolo 650 స్టాక్ ఎంత?", "expect": {"tool": "stock_levels", "args": {"item": "Dolo 650"}}}
+{"id": "te-05", "lang": "te", "text": "ఎక్స్‌పైర్ అయ్యే మందులు చూపించు", "expect": {"tool": "near_expiry", "args": {}}}
+{"id": "bn-01", "lang": "bn", "text": "দাস বাবুর বিল, দুই Crocin, বাকি", "expect": {"tool": "draft_bill", "args": {"party": "Subhash Das", "items": [{"name": "Crocin Advance 500mg", "qty": 2}], "payment_mode": "udhaar"}}}
+{"id": "bn-02", "lang": "bn", "text": "আজকের বিক্রি কত?", "expect": {"tool": "day_summary", "args": {}}}
+{"id": "bn-03", "lang": "bn", "text": "কোন জিনিস শেষ হয়ে আসছে?", "expect": {"tool": "stock_levels", "args": {}}}
+{"id": "bn-04", "lang": "bn", "text": "সবচেয়ে বেশি কী বিক্রি হয়েছে?", "expect": {"tool": "sales_insights", "args": {}}}
+{"id": "bn-05", "lang": "bn", "text": "Das babu 200 টাকা দিলেন", "expect": {"tool": "record_payment", "args": {"party": "Subhash Das", "amount": 200}}}
+{"id": "mr-01", "lang": "mr", "text": "पाटील यांचे बिल, दोन Crocin, उधारी", "expect": {"tool": "draft_bill", "args": {"party": "Ganesh Patil", "items": [{"name": "Crocin Advance 500mg", "qty": 2}], "payment_mode": "udhaar"}}}
+{"id": "mr-02", "lang": "mr", "text": "आजची विक्री किती झाली?", "expect": {"tool": "day_summary", "args": {}}}
+{"id": "mr-03", "lang": "mr", "text": "कोणत्या वस्तू संपत आल्या?", "expect": {"tool": "stock_levels", "args": {}}}
+{"id": "mr-04", "lang": "mr", "text": "सर्वात जास्त काय विकले?", "expect": {"tool": "sales_insights", "args": {}}}
+{"id": "mr-05", "lang": "mr", "text": "शेवटची नोंद परत घ्या", "expect": {"tool": "undo_last", "args": {}}}
+{"id": "gu-01", "lang": "gu", "text": "પટેલ ભાઈનું બિલ, બે Dolo 650, ઉધાર", "expect": {"tool": "draft_bill", "args": {"party": "Hasmukh Patel", "items": [{"name": "Dolo 650", "qty": 2}], "payment_mode": "udhaar"}}}
+{"id": "gu-02", "lang": "gu", "text": "આજનું વેચાણ કેટલું?", "expect": {"tool": "day_summary", "args": {}}}
+{"id": "gu-03", "lang": "gu", "text": "કઈ વસ્તુ ખૂટવાની છે?", "expect": {"tool": "stock_levels", "args": {}}}
+{"id": "gu-04", "lang": "gu", "text": "પટેલ ભાઈ એ 1000 રૂપિયા આપ્યા", "expect": {"tool": "record_payment", "args": {"party": "Hasmukh Patel", "amount": 1000}}}
+{"id": "gu-05", "lang": "gu", "text": "Crocin ની જગ્યાએ બીજી દવા?", "expect": {"tool": "substitutes_by_salt", "args": {"item": "Crocin Advance 500mg"}}}
+{"id": "kn-01", "lang": "kn", "text": "ಗೌಡ ಅವರಿಗೆ ಬಿಲ್, ಎರಡು Crocin, ಒಂದು Dolo 650, ಸಾಲ", "expect": {"tool": "draft_bill", "args": {"party": "Manjunath Gowda", "items": [{"name": "Crocin Advance 500mg", "qty": 2}, {"name": "Dolo 650", "qty": 1}], "payment_mode": "udhaar"}}}
+{"id": "kn-02", "lang": "kn", "text": "ಇಂದಿನ ಮಾರಾಟ ಎಷ್ಟು?", "expect": {"tool": "day_summary", "args": {}}}
+{"id": "kn-03", "lang": "kn", "text": "ಯಾವ ವಸ್ತುಗಳು ಮುಗಿಯುತ್ತಿವೆ?", "expect": {"tool": "stock_levels", "args": {}}}
+{"id": "kn-04", "lang": "kn", "text": "ಹೆಚ್ಚು ಮಾರಾಟವಾದ ವಸ್ತು ಯಾವುದು?", "expect": {"tool": "sales_insights", "args": {}}}
+{"id": "kn-05", "lang": "kn", "text": "ಗೌಡ ಅವರು 250 ರೂಪಾಯಿ ಕೊಟ್ಟರು", "expect": {"tool": "record_payment", "args": {"party": "Manjunath Gowda", "amount": 250}}}
