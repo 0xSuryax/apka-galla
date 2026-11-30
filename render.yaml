@@ -1,0 +1,18 @@
+# Render Blueprint: New > Blueprint, pick this repo. Render builds the Dockerfile.
+services:
+  - type: web
+    name: aapka-galla
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/state
+    autoDeploy: true
+    envVars:
+      - key: SARVAM_API_KEY      # Render asks for the value when the Blueprint is created; never stored in git
+        sync: false
+    # Free plan: the filesystem is temporary, so the shop's SQLite file resets on every deploy/restart.
+    # On a paid plan, add a persistent disk to keep it:
+    # disk:
+    #   name: galla-data
+    #   mountPath: /app/backend/data
+    #   sizeGB: 1
